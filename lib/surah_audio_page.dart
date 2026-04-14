@@ -59,7 +59,7 @@ class _SurahAudioPageState extends ConsumerState<SurahAudioPage>
         });
       } else {
         setState(() {
-          currentIndex = 0; // боз ба аввал
+          currentIndex = 0;
         });
       }
       await _loadAudio();

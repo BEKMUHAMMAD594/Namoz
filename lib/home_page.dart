@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:namoz/about_page.dart';
 import 'package:namoz/providers/light_dark_mode.dart';
+import 'package:namoz/providers/purchase_provider.dart';
 import 'package:namoz/surah_audio_page.dart';
 import 'package:namoz/surah_page.dart';
 import 'package:share_plus/share_plus.dart';
@@ -410,25 +411,28 @@ class _HomePageState extends ConsumerState<HomePage>
     return false; // don't show ad
   }
 
-  @override
-  void initState() {
-    super.initState();
-    //_appOpenAdLoader = _createAppOpenAdLoader();
+@override
+void initState() {
+  super.initState();
+  final isAdRemoved = ref.read(purchaseProvider);
+  if (!isAdRemoved) {
     _loadAd();
-    _loadAdverticementAd();
-    //_loadAppOpenAd();
-    WidgetsBinding.instance.addObserver(this);
-    _searchController.addListener(() {
-      setState(() {
-        _searchText = _searchController.text.toLowerCase();
-      });
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (await shouldShowOpenAd()) {
-        shouldShowOpenAd();
-      }
-    });
   }
+  _loadAdverticementAd();
+  WidgetsBinding.instance.addObserver(this);
+  _searchController.addListener(() {
+    setState(() {
+      _searchText = _searchController.text.toLowerCase();
+    });
+  });
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    if (!isAdRemoved) {
+      if (await shouldShowOpenAd()) {
+        _showAdIfAvailable();
+      }
+    }
+  });
+}
 
   void _loadAdverticementAd() {
     // _interstitialAd = InterstitialAd(
@@ -511,13 +515,13 @@ class _HomePageState extends ConsumerState<HomePage>
     //  _bannerAd.loadAd(adRequest: AdRequest());
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    WidgetsBinding.instance.removeObserver(this);
-    _bannerAd.destroy();
-    super.dispose();
-  }
+@override
+void dispose() {
+  _searchController.dispose();
+  WidgetsBinding.instance.removeObserver(this);
+  if (_isBannerLoaded) _bannerAd.destroy(); // safe
+  super.dispose();
+}
 
   bool _showSearch = false;
 
@@ -571,7 +575,7 @@ class _HomePageState extends ConsumerState<HomePage>
   Widget build(BuildContext context) {
     final selectedTheme = ref.watch(themeProvider);
     final isDarkMode = selectedTheme == AppTheme.dark;
-
+    final isAdRemoved = ref.watch(purchaseProvider);
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -703,6 +707,28 @@ class _HomePageState extends ConsumerState<HomePage>
                   //notifier.state = current == AppTheme.dark ? AppTheme.light : AppTheme.dark;
                 },
               ),
+              Consumer(
+  builder: (context, ref, _) {
+    final isAdRemoved = ref.watch(purchaseProvider);
+    if (isAdRemoved) return const SizedBox.shrink();
+    return ListTile(
+      leading: Icon(Icons.block,
+          color: isDarkMode ? Colors.white : Colors.black),
+      title: Text('Убрать рекламу',
+          style: TextStyle(
+              color: isDarkMode ? Colors.white : Colors.black)),
+      onTap: () async {
+        final notifier = ref.read(purchaseProvider.notifier);
+        final success = await notifier.buyRemoveAds();
+        if (!success && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Покупка недоступна')),
+          );
+        }
+      },
+    );
+  },
+),
               ListTile(
                 leading: Icon(
                   Icons.thumb_up_alt_outlined,
@@ -780,7 +806,7 @@ class _HomePageState extends ConsumerState<HomePage>
                 ],
               ),
             ),
-            if (_isBannerLoaded) AdWidget(bannerAd: _bannerAd),
+            if (_isBannerLoaded && !isAdRemoved) AdWidget(bannerAd: _bannerAd),
           ],
         ),
       ),
@@ -792,6 +818,8 @@ class SurahListView extends ConsumerWidget {
   final List filteredSurahs;
   final bool showText;
 
+  static const int freeSurahCount = 6;
+
   const SurahListView({
     required this.filteredSurahs,
     required this.showText,
@@ -802,8 +830,8 @@ class SurahListView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTheme = ref.watch(themeProvider);
     final isDarkMode = selectedTheme == AppTheme.dark;
+    final isAdRemoved = ref.watch(purchaseProvider);
 
-    // Define beautiful light & dark colors
     final backgroundColor = isDarkMode ? Colors.black : Colors.white;
     final tileColor = isDarkMode ? Colors.black : Colors.white;
     final textColor = isDarkMode ? Colors.white : Colors.black87;
@@ -827,8 +855,15 @@ class SurahListView extends ConsumerWidget {
                   filteredSurahs[index],
                 );
 
+                final isLocked = !isAdRemoved && originalIndex >= freeSurahCount;
+
                 return InkWell(
                   onTap: () {
+                    if (isLocked) {
+                      _showPurchaseDialog(context, ref);
+                      return;
+                    }
+
                     if (showText) {
                       Navigator.push(
                         context,
@@ -859,7 +894,11 @@ class SurahListView extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: tileColor,
+                      color: isLocked
+                          ? (isDarkMode
+                              ? Colors.grey.shade900
+                              : Colors.grey.shade100)
+                          : tileColor,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     padding: const EdgeInsets.symmetric(
@@ -878,6 +917,9 @@ class SurahListView extends ConsumerWidget {
                           width: 38,
                           height: 38,
                           fit: BoxFit.cover,
+                          color: isLocked ? Colors.grey : null,
+                          colorBlendMode:
+                              isLocked ? BlendMode.saturation : null,
                         ),
                       ),
                       title: Text(
@@ -885,14 +927,16 @@ class SurahListView extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: textColor,
+                          color: isLocked ? Colors.grey : textColor,
                         ),
                       ),
-                      trailing: Icon(
-                        Icons.arrow_forward_ios,
-                        size: 16,
-                        color: textColor.withOpacity(0.6),
-                      ),
+                      trailing: isLocked
+                          ? const Icon(Icons.lock, size: 18, color: Colors.grey)
+                          : Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: textColor.withOpacity(0.6),
+                            ),
                     ),
                   ),
                 );
@@ -903,8 +947,38 @@ class SurahListView extends ConsumerWidget {
       ),
     );
   }
-}
 
+  void _showPurchaseDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Премиум контент"),
+        content: const Text(
+          "Эта сура доступна только после покупки.\nХотите открыть все суры?",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Отмена"),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              final notifier = ref.read(purchaseProvider.notifier);
+              final success = await notifier.buyRemoveAds();
+              if (!success && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Покупка недоступна')),
+                );
+              }
+            },
+            child: const Text("Купить"),
+          ),
+        ],
+      ),
+    );
+  }
+}
 class ThemeDialog extends ConsumerStatefulWidget {
   const ThemeDialog({super.key});
 

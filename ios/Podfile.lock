@@ -102,16 +102,16 @@ PODS:
   - audioplayers_darwin (0.0.1):
     - Flutter
     - FlutterMacOS
-  - DivKit (32.33.0):
-    - DivKit_LayoutKit (= 32.33.0)
-    - DivKit_Serialization (= 32.33.0)
+  - DivKit (32.37.0):
+    - DivKit_LayoutKit (= 32.37.0)
+    - DivKit_Serialization (= 32.37.0)
     - VGSL (~> 7.12)
-  - DivKit_LayoutKit (32.33.0):
-    - DivKit_LayoutKitInterface (= 32.33.0)
+  - DivKit_LayoutKit (32.37.0):
+    - DivKit_LayoutKitInterface (= 32.37.0)
     - VGSL (~> 7.12)
-  - DivKit_LayoutKitInterface (32.33.0):
+  - DivKit_LayoutKitInterface (32.37.0):
     - VGSL (~> 7.12)
-  - DivKit_Serialization (32.33.0):
+  - DivKit_Serialization (32.37.0):
     - VGSL (~> 7.12)
   - DivKitBinaryCompatibilityFacade (5.2.1):
     - DivKit (~> 32.14)
@@ -177,6 +177,9 @@ PODS:
   - GoogleUtilities/UserDefaults (8.1.0):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
+  - in_app_purchase_storekit (0.0.1):
+    - Flutter
+    - FlutterMacOS
   - in_app_review (2.0.0):
     - Flutter
   - KSCrash/Core (2.1.2)
@@ -197,20 +200,20 @@ PODS:
     - FlutterMacOS
   - url_launcher_ios (0.0.1):
     - Flutter
-  - VGSL (7.17.0):
-    - VGSLFundamentals (= 7.17.0)
-    - VGSLNetworking (= 7.17.0)
-    - VGSLUI (= 7.17.0)
-  - VGSLFundamentals (7.17.0)
-  - VGSLNetworking (7.17.0):
-    - VGSLFundamentals (= 7.17.0)
-    - VGSLUI (= 7.17.0)
-  - VGSLUI (7.17.0):
-    - VGSLFundamentals (= 7.17.0)
+  - VGSL (7.19.0):
+    - VGSLFundamentals (= 7.19.0)
+    - VGSLNetworking (= 7.19.0)
+    - VGSLUI (= 7.19.0)
+  - VGSLFundamentals (7.19.0)
+  - VGSLNetworking (7.19.0):
+    - VGSLFundamentals (= 7.19.0)
+    - VGSLUI (= 7.19.0)
+  - VGSLUI (7.19.0):
+    - VGSLFundamentals (= 7.19.0)
   - yandex_mobileads (7.18.0):
     - Flutter
     - YandexMobileAds (~> 7.18.0)
-  - YandexMobileAds (7.18.1):
+  - YandexMobileAds (7.18.4):
     - AppMetricaAdSupport (~> 5.14.0)
     - AppMetricaCore (~> 5.14.0)
     - AppMetricaIDSync (~> 5.14.0)
@@ -225,6 +228,7 @@ DEPENDENCIES:
   - firebase_messaging (from `.symlinks/plugins/firebase_messaging/ios`)
   - Flutter (from `Flutter`)
   - flutter_email_sender (from `.symlinks/plugins/flutter_email_sender/ios`)
+  - in_app_purchase_storekit (from `.symlinks/plugins/in_app_purchase_storekit/darwin`)
   - in_app_review (from `.symlinks/plugins/in_app_review/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
@@ -292,6 +296,8 @@ EXTERNAL SOURCES:
     :path: Flutter
   flutter_email_sender:
     :path: ".symlinks/plugins/flutter_email_sender/ios"
+  in_app_purchase_storekit:
+    :path: ".symlinks/plugins/in_app_purchase_storekit/darwin"
   in_app_review:
     :path: ".symlinks/plugins/in_app_review/ios"
   share_plus:
@@ -330,10 +336,10 @@ SPEC CHECKSUMS:
   AppMetricaSynchronization: 76f438564c57b4688d640b7befc5600e21bff875
   AppMetricaWebKit: b7111af76d99abfe627103c54925813462474170
   audioplayers_darwin: 4027b33a8f471d996c13f71cb77f0b1583b5d923
-  DivKit: af8b5c8d82cbbbb4c3d4257e425c43b7ba6a5db4
-  DivKit_LayoutKit: 16130583267c73f3944e8536b92f420ee8cdc1d0
-  DivKit_LayoutKitInterface: 03ff975c1139e4f08ee84844a83b60965e4d393e
-  DivKit_Serialization: d3bff9005b4dd79998b00ee31cb8522196638860
+  DivKit: c7245f87620bc58ea73821bb7870fbf213c5acef
+  DivKit_LayoutKit: 50951787daa828900b7adfe5a917a9c6447671a0
+  DivKit_LayoutKitInterface: 702f817732a4dd4147eaac3c5bb91ba249fe766a
+  DivKit_Serialization: debd0821e588f97a241caef9a5d997d8e0f85cef
   DivKitBinaryCompatibilityFacade: 38b84cea43f82129388706b4c25f71519d42a18d
   Firebase: 9a58fdbc9d8655ed7b79a19cf9690bb007d3d46d
   firebase_core: 8d5e24676350f15dd111aa59a88a1ae26605f9ba
@@ -346,6 +352,7 @@ SPEC CHECKSUMS:
   flutter_email_sender: e03bdda7637bcd3539bfe718fddd980e9508efaa
   GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
   GoogleUtilities: 00c88b9a86066ef77f0da2fab05f65d7768ed8e1
+  in_app_purchase_storekit: 2342c0a5da86593124d08dd13d920f39a52b273a
   in_app_review: 436034b18594851a7328d7f1c2ed5ec235b79cfc
   KSCrash: bd950ede6c40a50bfc9f246c38a7f3408705fa3c
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
@@ -353,12 +360,12 @@ SPEC CHECKSUMS:
   share_plus: 8b6f8b3447e494cca5317c8c3073de39b3600d1f
   shared_preferences_foundation: 5086985c1d43c5ba4d5e69a4e8083a389e2909e6
   url_launcher_ios: bb13df5870e8c4234ca12609d04010a21be43dfa
-  VGSL: 6696dd84229c7d3ce8ad9b940e89bbd199e2b12d
-  VGSLFundamentals: 5bd45cb6e0b594902aa9f8927402b4d787460bc7
-  VGSLNetworking: 4301c663201314d27357078ec8df9dccc631ec62
-  VGSLUI: 6cf73663cc3e9fcc808c095f065eb84555a5cd52
+  VGSL: 75984a3b526265aa3a231ca69f17807079f97c7e
+  VGSLFundamentals: 3d10d98d88fe1094415b1bf8f473f99f44d4ed2c
+  VGSLNetworking: 9454665ea5a91f2af656ce4cec064b7292c02d5f
+  VGSLUI: 11d1a11dbe0b11777eb9f2a73d22508490ccb6de
   yandex_mobileads: 1922c91df90d991e729a87b78b257f7e7f2f25a3
-  YandexMobileAds: 246020ffd644f626e099ebff82284e89b6c77d90
+  YandexMobileAds: 09962403db0e809df440cf0641c43592fbdcef60
 
 PODFILE CHECKSUM: dbd55ca1ec08604b3b6019236877e7cb7219d759
 

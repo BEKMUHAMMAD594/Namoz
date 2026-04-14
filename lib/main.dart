@@ -39,11 +39,10 @@ class _MyAppState extends ConsumerState<MyApp> {
   void initState() {
     super.initState();
     MobileAds.initialize();
-    _initFCM(); // Инициализация Firebase Messaging
+    _initFCM();
   }
 
   void _initFCM() async {
-    // Дархости иҷозат барои огоҳиномаҳо
     NotificationSettings settings = await _messaging.requestPermission(
       alert: true,
       badge: true,
@@ -53,31 +52,38 @@ class _MyAppState extends ConsumerState<MyApp> {
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
       print('Notification permission granted.');
 
-      // Барои iOS: гирифтани APNS token
+      // iOS: wait for APNS token with retry
       if (Platform.isIOS) {
-        String? apnsToken = await _messaging.getAPNSToken();
-        print('APNS Token: $apnsToken');
+        String? apnsToken;
+        int retries = 0;
+        while (apnsToken == null && retries < 5) {
+          await Future.delayed(const Duration(seconds: 2));
+          apnsToken = await _messaging.getAPNSToken();
+          retries++;
+          print('APNS Token attempt $retries: $apnsToken');
+        }
+        if (apnsToken == null) {
+          print('APNS Token not available after retries');
+          return;
+        }
       }
 
-      // Гирифтани FCM token
       String? fcmToken = await _messaging.getToken();
       print('FCM Token: $fcmToken');
 
-      // Subscribe ба мавзӯъ пас аз гирифтани token
       if (fcmToken != null) {
-        FirebaseMessaging.instance.subscribeToTopic('yosin');
+        await FirebaseMessaging.instance.subscribeToTopic('namoz');
       }
 
-      // Гӯш кардани паёмҳо дар фронтграунд
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         print('Message received in foreground: ${message.notification?.title}');
         print('Body: ${message.notification?.body}');
       });
 
-      // Гӯш кардани паёмҳо вақте барнома аз notification кушода мешавад
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         print('App opened from notification: ${message.notification?.title}');
       });
+
     } else {
       print('Notification permission denied.');
     }

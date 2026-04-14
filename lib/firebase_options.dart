@@ -25,12 +25,11 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-  apiKey: 'AIzaSyDlXFBhYfPP6N67LtRXqJgDFbb5vsi9D7o',
-  appId: '1:98956921654:ios:02de26aa727702b07f0197',
-  messagingSenderId: '98956921654',
-  projectId: 'new-books-f11ce',
-  storageBucket: 'new-books-f11ce.firebasestorage.app',
-  iosBundleId: 'com.bek.yosin',        // Bundle ID-и iOS
-  iosClientId: '98956921654-xxxx.apps.googleusercontent.com', // Client ID аз plist (агар мавҷуд бошад)
-);
+    apiKey: 'AIzaSyDlXFBhYfPP6N67LtRXqJgDFbb5vsi9D7o',
+    appId: '1:98956921654:ios:7617dfd7ffbb76a97f0197',
+    messagingSenderId: '98956921654',
+    projectId: 'new-books-f11ce',
+    storageBucket: 'new-books-f11ce.firebasestorage.app',
+    iosBundleId: 'com.iqbol.namoz',
+  );
 }
